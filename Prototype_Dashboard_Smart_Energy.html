@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart Energy Dashboard — Café & Co-Working</title>
+<style>
+:root{--navy:#12304a;--teal:#1687a7;--bg:#f3f6f8;--muted:#62717c;--line:#dce4e8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.5 system-ui,Segoe UI,Arial;color:#18252e}
+header{background:var(--navy);color:white;padding:22px 5vw}header h1{margin:0;font-size:clamp(22px,3vw,32px)}header p{margin:5px 0 0;color:#c8dce5}
+main{max-width:1200px;margin:24px auto;padding:0 18px}.banner{padding:12px 15px;background:#fff8e8;border:1px solid #ecd9a6;border-radius:10px;margin-bottom:16px;color:#634d18}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card{background:white;border:1px solid var(--line);border-radius:13px;padding:17px;box-shadow:0 2px 8px #17354a0a}.kpi small{color:var(--muted)}.kpi strong{display:block;font-size:25px;margin:7px 0 2px;color:var(--navy)}.kpi span{font-size:12px;color:var(--muted)}
+.layout{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;margin-top:14px}.card h2{font-size:17px;margin:0 0 12px;color:var(--navy)}canvas{width:100%;height:260px}.status{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:10px 0}.pill{padding:4px 9px;border-radius:30px;font-size:12px;font-weight:700}.ok{background:#e4f5ed;color:#17653c}.warn{background:#fff0d9;color:#855300}.off{background:#e9eef2;color:#43515a}
+.controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}button{border:0;background:var(--teal);color:white;padding:9px 13px;border-radius:8px;cursor:pointer;font-weight:600}button.secondary{background:#e7eef2;color:var(--navy)}button:focus{outline:3px solid #9ed5e4}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;border-bottom:1px solid var(--line);padding:8px}th{color:var(--muted)}
+footer{color:var(--muted);font-size:12px;margin:18px 2px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}}@media(max-width:480px){.grid{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>Smart Energy & Power Management</h1><p>Monitoring energi dan okupansi — Café & Co-Working Space</p></header>
+<main>
+<div class="banner"><b>MODE SIMULASI:</b> data dummy per jam. Bukan data meter listrik atau sensor fisik. Angka finansial memakai asumsi tarif Rp1.500/kWh.</div>
+<section class="grid">
+<div class="card kpi"><small>Konsumsi hari ini</small><strong id="today">18,4 kWh</strong><span>estimasi dari data dummy</span></div>
+<div class="card kpi"><small>Estimasi biaya hari ini</small><strong id="cost">Rp27.600</strong><span>tarif asumsi Rp1.500/kWh</span></div>
+<div class="card kpi"><small>Efisiensi terhadap baseline</small><strong id="saving">20,0%</strong><span>target pilot 15–25%</span></div>
+<div class="card kpi"><small>Area terpantau</small><strong id="occupancy">Occupied</strong><span>status okupansi simulasi</span></div>
+</section>
+<section class="layout">
+<div class="card"><h2>Konsumsi energi per jam (kWh)</h2><canvas id="chart" width="900" height="300" aria-label="Grafik konsumsi energi per jam"></canvas><div class="controls"><button id="next">Simulasikan pembacaan berikutnya</button><button class="secondary" id="reset">Reset data</button></div></div>
+<div class="card"><h2>Status perangkat & kontrol</h2>
+<div class="status"><span>Sensor PIR</span><b class="pill ok" id="pir">GERAK TERDETEKSI</b></div>
+<div class="status"><span>Meter energi</span><b class="pill ok">ONLINE</b></div>
+<div class="status"><span>Relay lampu</span><b class="pill ok" id="relay">ON</b></div>
+<div class="status"><span>Aturan idle</span><b id="idle">0 menit</b></div>
+<div class="status"><span>Alert</span><b class="pill ok" id="alert">NORMAL</b></div>
+<div class="controls"><button id="motion">Toggle gerakan PIR</button><button class="secondary" id="override">Manual override: OFF</button></div>
+<p style="font-size:12px;color:#62717c">Demo aturan: vacant ≥20 menit dan override OFF → peringatan; setelah grace period relay dapat OFF. Kontrol di sini hanya simulasi visual.</p>
+</div></section>
+<section class="layout">
+<div class="card"><h2>Ringkasan KPI bisnis</h2><table><tr><th>Indikator</th><th>Nilai simulasi</th></tr><tr><td>Baseline bulanan</td><td>1.500 kWh</td></tr><tr><td>Target saving</td><td>20%</td></tr><tr><td>Penghematan kotor/bulan</td><td>Rp450.000</td></tr><tr><td>OPEX/bulan</td><td>Rp50.000</td></tr><tr><td>Penghematan bersih/bulan</td><td>Rp400.000</td></tr><tr><td>CAPEX estimasi</td><td>Rp4.500.000</td></tr><tr><td>Payback indikatif</td><td>11,25 bulan</td></tr></table></div>
+<div class="card"><h2>Event log</h2><table id="log"><tr><th>Waktu</th><th>Event</th></tr><tr><td>09:00</td><td>Sistem simulasi dimulai</td></tr><tr><td>09:05</td><td>Occupancy detected — relay ON</td></tr></table></div>
+</section>
+<footer>Prototype demonstrasi lokal. Untuk dashboard live, integrasikan telemetri perangkat ke platform IoT/Grafana dan gunakan autentikasi, TLS, fail-safe, serta teknisi instalasi listrik.</footer>
+</main>
+<script>
+const base=[.25,.22,.20,.18,.19,.24,.35,.62,.88,1.05,1.10,1.08,1.12,1.15,1.04,.98,.92,.84,.72,.60,.48,.40,.32,.27];
+let vals=base.slice(),occupied=true,override=false,idle=0,relay=true,step=0;
+const ctx=document.getElementById('chart').getContext('2d');
+function money(n){return 'Rp'+Math.round(n).toLocaleString('id-ID')}
+function draw(){let c=document.getElementById('chart'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);let pad=42,max=1.3;
+ctx.strokeStyle='#dce4e8';ctx.lineWidth=1;for(let i=0;i<=4;i++){let y=pad+(h-2*pad)*i/4;ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(w-pad,y);ctx.stroke();ctx.fillStyle='#62717c';ctx.font='13px Arial';ctx.fillText((max*(1-i/4)).toFixed(1),5,y+4)}
+ctx.strokeStyle='#1687a7';ctx.lineWidth=3;ctx.beginPath();vals.forEach((v,i)=>{let x=pad+i*(w-2*pad)/(vals.length-1),y=h-pad-v/max*(h-2*pad);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();
+ctx.fillStyle='#62717c';ctx.font='12px Arial';for(let i=0;i<24;i+=3){let x=pad+i*(w-2*pad)/23;ctx.fillText(String(i).padStart(2,'0')+':00',x-15,h-12)}
+}
+function update(){let kwh=vals.reduce((a,b)=>a+b,0),rate=1500;document.getElementById('today').textContent=kwh.toFixed(1)+' kWh';document.getElementById('cost').textContent=money(kwh*rate);document.getElementById('saving').textContent='20,0%';document.getElementById('occupancy').textContent=occupied?'Occupied':'Vacant';
+document.getElementById('pir').textContent=occupied?'GERAK TERDETEKSI':'TIDAK ADA GERAK';document.getElementById('pir').className='pill '+(occupied?'ok':'warn');
+document.getElementById('relay').textContent=relay?'ON':'OFF';document.getElementById('relay').className='pill '+(relay?'ok':'off');document.getElementById('idle').textContent=idle+' menit';
+let a=(!occupied&&idle>=20&&!override)?'IDLE — SHUTDOWN SIMULASI':'NORMAL';document.getElementById('alert').textContent=a;document.getElementById('alert').className='pill '+(a==='NORMAL'?'ok':'warn');document.getElementById('override').textContent='Manual override: '+(override?'ON':'OFF');draw()}
+function log(s){let r=document.getElementById('log'),tr=r.insertRow(-1);tr.insertCell(0).textContent='T+'+(++step);tr.insertCell(1).textContent=s}
+document.getElementById('next').onclick=()=>{vals.shift();vals.push(+(0.2+Math.random()*0.9).toFixed(2));if(!occupied&&!override){idle+=5;if(idle>=20)relay=false}else{idle=0;relay=true}log('Pembacaan baru; relay '+(relay?'ON':'OFF'));update()};
+document.getElementById('motion').onclick=()=>{occupied=!occupied;if(occupied){idle=0;relay=true}log('PIR: '+(occupied?'occupied':'vacant'));update()};
+document.getElementById('override').onclick=()=>{override=!override;if(override)relay=true;log('Manual override '+(override?'ON':'OFF'));update()};
+document.getElementById('reset').onclick=()=>{vals=base.slice();occupied=true;override=false;idle=0;relay=true;log('Data di-reset');update()};
+update();
+</script></body></html>
